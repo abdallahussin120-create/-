@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موسوعة منصور الديب الشاملة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #00b894; --gold: #d4af37; --dark: #0f3433; --bg: #f4f7f6; }
+        body { font-family: 'Tajawal', sans-serif; background: var(--bg); margin: 0; padding-bottom: 90px; -webkit-tap-highlight-color: transparent; }
+        
+        header { background: linear-gradient(135deg, var(--dark), #1a4d3e); color: white; padding: 35px 15px; text-align: center; border-radius: 0 0 40px 40px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        .container { max-width: 500px; margin: -25px auto 0; padding: 0 15px; }
+
+        /* شجرة الحسنات */
+        .tree-card { background: white; border-radius: 25px; padding: 25px; text-align: center; margin-bottom: 20px; border: 2px solid #eef; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        #treeIcon { font-size: 85px; display: block; transition: 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        #lvlDisplay { color: var(--gold); font-weight: bold; font-size: 20px; margin-top: 10px; }
+
+        /* الشبكة الرئيسية */
+        .app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .menu-item { background: white; padding: 25px 10px; border-radius: 22px; text-align: center; cursor: pointer; border-bottom: 5px solid #eee; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .menu-item:active { transform: scale(0.95); border-bottom-width: 2px; }
+        .menu-item div { font-size: 35px; margin-bottom: 10px; }
+        .menu-item span { font-weight: bold; color: #333; font-size: 15px; }
+
+        /* الشاشات المنبثقة */
+        .full-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 9999; padding: 25px; box-sizing: border-box; overflow-y: auto; }
+        .close-btn { color: #e74c3c; font-size: 22px; cursor: pointer; font-weight: bold; float: left; padding: 5px 10px; }
+        .content-box { background: #fdf6e3; padding: 20px; border-radius: 18px; margin-top: 25px; line-height: 2.2; font-size: 22px; text-align: center; border-right: 6px solid var(--gold); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        
+        .grow-btn { background: var(--primary); color: white; border: none; width: 100%; padding: 20px; border-radius: 18px; font-size: 19px; font-weight: bold; cursor: pointer; margin-top: 25px; box-shadow: 0 8px 15px rgba(0,184,148,0.3); }
+
+        /* تنبيه الأذان */
+        #athanAlert { display: none; background: rgba(0,0,0,0.92); color: white; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10000; text-align: center; padding-top: 100px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <p style="margin:0; opacity: 0.8; font-size: 14px;">صدقة جارية لروح المغفور له بإذن الله</p>
+    <h2 style="margin:10px 0; font-size: 24px;">الأستاذ منصور الديب أحمد أبو زيد</h2>
+</header>
+
+<div class="container">
+    <div class="tree-card">
+        <div id="treeIcon">🌱</div>
+        <div id="lvlDisplay">المستوى 1: البذرة</div>
+    </div>
+
+    <div class="app-grid">
+        <div class="menu-item" onclick="openQuran()"><div>📖</div><span>القرآن الكريم</span></div>
+        <div class="menu-item" onclick="openShahada()"><div>☝️</div><span>الشهادتين</span></div>
+        <div class="menu-item" onclick="openRuqya()"><div>🛡️</div><span>الرقية الشرعية</span></div>
+        <div class="menu-item" onclick="openNames()"><div>🎨</div><span>أسماء الله</span></div>
+        <div class="menu-item" onclick="openDua()"><div>🤲</div><span>دعاء للمتوفى</span></div>
+        <div class="menu-item" onclick="openSunan()"><div>🌿</div><span>سنن مهجورة</span></div>
+        <div class="menu-item" onclick="startAthan()"><div>🔔</div><span>تجربة الأذان</span></div>
+        <div class="menu-item" onclick="openAzkar()"><div>✨</div><span>الأذكار</span></div>
+    </div>
+</div>
+
+<div id="pageOverlay" class="full-page">
+    <div class="close-btn" onclick="closePage()">✕ إغلاق</div>
+    <br><br>
+    <h2 id="pageTitle" style="text-align:center; color: var(--primary); margin-top: 20px;"></h2>
+    <div id="pageBody"></div>
+</div>
+
+<div id="athanAlert">
+    <h1 style="color: var(--gold);">الله أكبر.. حان وقت الصلاة</h1>
+    <img src="https://img.icons8.com/color/144/mosque.png" style="margin:30px;">
+    <button class="grow-btn" style="width:85%;" onclick="stopAthan()">تم تم تكبير شجرتك</button>
+</div>
+
+<audio id="athanAudio"><source src="https://www.islamcan.com/audio/adhan/azan2.mp3" type="audio/mpeg"></audio>
+
+<script>
+    let currentLvl = 1;
+    const stages = ["🌱", "🌿", "🪴", "🎍", "🌳", "🌳🍎", "🌳🍎✨"];
+    const namesArr = ["البذرة", "النبتة", "الفسيلة", "الشجيرة", "الشجرة", "المثمرة", "شجرة الجنة"];
+    const audio = document.getElementById('athanAudio');
+
+    function triggerGrow() {
+        if(currentLvl < 7) currentLvl++;
+        document.getElementById('treeIcon').innerText = stages[currentLvl-1];
+        document.getElementById('lvlDisplay').innerText = "المستوى " + currentLvl + ": " + namesArr[currentLvl-1];
+        alert("تم تم تكبير شجرتك!");
+        closePage();
+    }
+
+    async function openQuran() {
+        showPage("سور القرآن الكريم", "<p style='text-align:center;'>جاري تحميل المصحف الشريف...</p>");
+        try {
+            const res = await fetch('https://api.alquran.cloud/v1/surah');
+            const data = await res.json();
+            let html = "<div style='display:grid; grid-template-columns:1fr 1fr; gap:10px;'>";
+            data.data.forEach(s => {
+                html += `<div class="menu-item" style="padding:15px; font-size:14px;" onclick="loadSurah(${s.number}, '${s.name}')">${s.name}</div>`;
+            });
+            html += "</div>";
+            document.getElementById('pageBody').innerHTML = html;
+        } catch(e) { document.getElementById('pageBody').innerHTML = "يرجى التأكد من اتصال الإنترنت."; }
+    }
+
+    async function loadSurah(id, name) {
+        document.getElementById('pageBody').innerHTML = "<p style='text-align:center;'>جاري تحميل آيات سورة " + name + "...</p>";
+        try {
+            const res = await fetch(`https://api.alquran.cloud/v1/surah/${id}`);
+            const data = await res.json();
+            let ayahs = "";
+            data.data.ayahs.forEach(a => {
+                ayahs += `<div class="content-box">${a.text} <span style="color:var(--gold); font-size:16px;">(${a.numberInSurah})</span></div>`;
+            });
+            ayahs += `<button class="grow-btn" onclick="triggerGrow()">📖 صدقت.. كبّر شجرتك</button>`;
+            document.getElementById('pageTitle').innerText = "سورة " + name;
+            document.getElementById('pageBody').innerHTML = ayahs;
+        } catch(e) { document.getElementById('pageBody').innerHTML = "فشل تحميل السورة."; }
+    }
+
+    function openShahada() {
+        showPage("الشهادتين", `
+            <div class="content-box" style="font-size:26px;">أشهد أن لا إله إلا الله<br>وأشهد أن محمداً رسول الله</div>
+            <button class="grow-btn" onclick="triggerGrow()">تم النطق بالعظيم</button>
+        `);
+    }
+
+    function openRuqya() {
+        showPage("الرقية الشرعية", `
+            <div class="content-box">سورة الفاتحة</div>
+            <div class="content-box">آية الكرسي</div>
+            <div class="content-box">خواتيم سورة البقرة</div>
+            <button class="grow-btn" onclick="triggerGrow()">تمت الرقية</button>
+        `);
+    }
+
+    function openNames() {
+        showPage("أسماء الله الحسنى", `
+            <div class="content-box">هو الله الذي لا إله إلا هو الرحمن الرحيم الملك القدوس السلام المؤمن المهيمن العزيز الجبار المتكبر...</div>
+            <button class="grow-btn" onclick="triggerGrow()">قرأت الأسماء</button>
+        `);
+    }
+
+    function openDua() {
+        showPage("دعاء لفقيدنا الغالي", `
+            <div class="content-box">اللهم اغفر لمنصور الديب وارحمه، وعافه واعف عنه، وأسكنه الفردوس الأعلى.</div>
+            <button class="grow-btn" onclick="triggerGrow()">أمّنت على الدعاء</button>
+        `);
+    }
+
+    function openSunan() {
+        showPage("سنن مهجورة", `
+            <div class="content-box"><b>سنة البدء باليمين:</b> كان النبي يحب التيمن في شأنه كله.</div>
+            <button class="grow-btn" onclick="triggerGrow()">سأعمل بها</button>
+        `);
+    }
+
+    function openAzkar() {
+        showPage("الأذكار", `<div class="content-box">سبحان الله وبحمده (100 مرة)<br>استغفر الله العظيم واتوب إليه</div><button class="grow-btn" onclick="triggerGrow()">أتممت الذكر</button>`);
+    }
+
+    function startAthan() { document.getElementById('athanAlert').style.display='block'; audio.play(); }
+    function stopAthan() { audio.pause(); audio.currentTime=0; document.getElementById('athanAlert').style.display='none'; triggerGrow(); }
+    function showPage(t, b) { document.getElementById('pageOverlay').style.display='block'; document.getElementById('pageTitle').innerText=t; document.getElementById('pageBody').innerHTML=b; }
+    function closePage() { document.getElementById('pageOverlay').style.display='none'; }
+</script>
+</body>
+</html>
